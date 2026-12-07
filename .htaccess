@@ -1,0 +1,43 @@
+# 岁月博客 · Apache 安全规则
+# 默认是参数网址（/?p=1），不需要伪静态；后台开启「伪静态网址」时使用下面的规则
+Options -Indexes
+DirectoryIndex index.php
+
+# 无 mod_rewrite 时的兜底拦截：禁止直接访问配置文件、数据库、隐藏配置、发布包与锁文件
+<FilesMatch "^(?:config(?:\.sample)?\.php|README\.md|CHANGELOG\.md|LICENSE|nginx\.conf\.example|\.user\.ini|\.htaccess|\.htpasswd|\.env(?:\..*)?|install\.lock|backup\.(?:lock|tick)|blog\.db)$|(?i)\.(?:sqlite\d?|db-wal|db-shm|db-journal)$|(?i)^suiyue-.*\.zip$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # 禁止访问敏感目录、备份目录、隐藏配置、根目录归档包与数据库文件
+  RewriteRule ^(data|core|app|tools|docs)(/|$) - [F,L]
+  RewriteRule ^uploads/(backup|_private)(/|$) - [F,L]
+  RewriteRule ^(config\.php|config\.sample\.php|README\.md|CHANGELOG\.md|LICENSE|nginx\.conf\.example|\.user\.ini|[^/]+\.zip)$ - [F,L]
+  RewriteRule ^\.(htaccess|htpasswd|env|git)(/|$) - [F,L]
+  RewriteRule \.(sqlite\d?|db-wal|db-shm|db-journal)$ - [F,L]
+
+  # 图片防盗链参考（若需源站兜底，取消下面 4 行注释并将 example\.com 改为你的域名；推荐优先在 Cloudflare WAF 配置）
+  # RewriteCond %{REQUEST_URI} ^/uploads/ [NC]
+  # RewriteCond %{REQUEST_URI} \.(jpg|jpeg|png|webp|gif|avif)$ [NC]
+  # RewriteCond %{HTTP_REFERER} !^$
+  # RewriteCond %{HTTP_REFERER} !^https?://([^/]+\.)?example\.com/ [NC]
+  # RewriteRule ^ - [F,L]
+
+  # 伪静态：已存在的文件 / 目录直接访问，其余交给 index.php
+  # 博客装在子目录时，在下面加一行 RewriteBase /blog/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(woff2|woff|css|js|svg|png|jpg|jpeg|webp|gif)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

@@ -1,0 +1,286 @@
+/* ===================================================================
+   管理仪表盘专属样式：中段 1:1 稳态并排 · 底部多存储齐平收口
+   =================================================================== */
+
+.dash-page-head {
+  min-height: 78px;
+  flex-shrink: 0;
+  margin-bottom: 1.25rem;
+}
+
+.dash-page-head .page-header-title h2 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  margin: 0 0 0.25rem 0;
+}
+
+.dash-page-head .page-header-title p {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  min-height: 21px;
+  letter-spacing: 0;
+}
+
+.dash-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+  margin-bottom: 1.65rem;
+}
+
+.dash-pair-grid-bottom {
+  margin-bottom: 0;
+}
+
+.dash-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-card-box {
+  flex: 1;
+  min-height: 236px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(220, 211, 178, 0.78);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(44, 42, 41, 0.025);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- 最近文章（定宽单行截断，防长标题撑高换行） ---------- */
+.dash-table-wrap {
+  width: 100%;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.dash-post-table {
+  width: 100%;
+  table-layout: fixed;
+  border: none;
+  background: transparent;
+}
+
+.dash-post-table th,
+.dash-post-table td {
+  padding: 12px 12px;
+}
+
+.dash-post-table th:nth-child(2),
+.dash-post-table td:nth-child(2) {
+  width: 96px;
+  text-align: center;
+}
+
+.dash-post-table td:nth-child(2) .tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.dash-post-table th:nth-child(3),
+.dash-post-table td:nth-child(3) {
+  width: 62px;
+  text-align: center;
+}
+
+.dash-post-table th:nth-child(4),
+.dash-post-table td:nth-child(4) {
+  width: 72px;
+  text-align: right;
+}
+
+.dash-ellipsis {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 最新留言与评论（固定单行摘要，不展开长文） ---------- */
+.dash-cmt-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-cmt-row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0ebe0;
+  text-decoration: none;
+  color: inherit;
+  transition: background var(--transition-fast);
+  min-width: 0;
+}
+
+.dash-cmt-row:last-child {
+  border-bottom: none;
+}
+
+.dash-cmt-row:hover {
+  background: rgba(139, 58, 58, 0.025);
+}
+
+.dash-cmt-row.is-unread {
+  border-left: 3px solid var(--accent-color);
+  padding-left: 11px;
+}
+
+.dash-cmt-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dash-cmt-author {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-cmt-time {
+  font-family: var(--font-hand);
+  font-size: 0.74rem;
+  color: var(--text-hint);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.dash-cmt-excerpt {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* ---------- 统一空状态（避免一侧空塌） ---------- */
+.dash-empty {
+  flex: 1;
+  min-height: 184px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 0.88rem;
+  color: var(--text-hint);
+}
+
+/* ---------- 底部对称收口（存储状态 <=3行高度 + 系统信息齐平） ---------- */
+.dash-bottom-box {
+  flex: 1;
+  min-height: 148px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(220, 211, 178, 0.78);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(44, 42, 41, 0.025);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dash-storage-scroll {
+  flex: 1;
+  max-height: 147px;
+  overflow-y: auto;
+}
+
+.dash-storage-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dash-storage-scroll::-webkit-scrollbar-thumb {
+  background: rgba(191, 165, 125, 0.5);
+  border-radius: 3px;
+}
+
+.dash-storage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 49px;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #f0ebe0;
+  min-width: 0;
+}
+
+.dash-storage-row:last-child {
+  border-bottom: none;
+}
+
+.dash-storage-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.dash-storage-status {
+  flex-shrink: 0;
+  font-family: var(--font-hand);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.dash-sys-box {
+  flex: 1;
+  padding: 0.95rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.58rem;
+  font-family: var(--font-hand);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.dash-sys-box p {
+  margin: 0;
+}
+
+@media (max-width: 1023px) {
+  .dash-pair-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .dash-card-box,
+  .dash-bottom-box {
+    min-height: auto;
+  }
+
+  .dash-post-table {
+    table-layout: auto;
+  }
+}

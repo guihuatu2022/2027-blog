@@ -1,0 +1,36 @@
+# 岁月博客 · Nginx 配置示例
+# 网址是参数式，不需要伪静态；只需把下面「禁止访问」的规则粘贴到宝塔「网站 → 设置 → 伪静态」里，保护数据目录
+server {
+    listen 80;
+    server_name example.com;
+    root /www/wwwroot/suiyue-blog;
+    index index.php;
+
+    # 禁止访问敏感目录、备份目录、配置文件、根目录归档包与数据库文件
+    location ~ ^/(data|core|app|tools|docs)/ { deny all; }
+    location ~ ^/uploads/(backup|_private)/ { deny all; }
+    location ~ ^/(config\.php|config\.sample\.php|README\.md|CHANGELOG\.md|LICENSE|nginx\.conf\.example|\.user\.ini|[^/]+\.zip)$ { deny all; }
+    location ~ /\.(?!well-known/) { deny all; }
+    location ~* \.(sqlite\d?|db-wal|db-shm|db-journal)$ { deny all; }
+    # 伪静态（后台「基础设置 → 网址格式」选择伪静态时需要；默认参数网址可以不加）
+    location / {
+        try_files $uri $uri/ /index.php$is_args$args;
+    }
+    # 上传目录禁止执行脚本及同源网页/矢量脚本
+    location ~* ^/uploads/.*\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|xhtml|mhtml|svgz?|hta|swf)$ { deny all; }
+
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/tmp/php-cgi-81.sock;   # 按你的 PHP 版本修改
+        fastcgi_index index.php;
+        include fastcgi.conf;
+    }
+
+    location ~* \.(woff2|woff|css|js|svg|png|jpg|jpeg|webp|gif)$ {
+        expires 30d;
+        access_log off;
+        # 图片防盗链参考（将 example.com 改为你的域名；推荐优先在 Cloudflare WAF 配置）
+        # valid_referers none blocked server_names *.example.com example.com;
+        # if ($invalid_referer) { return 403; }
+    }
+}

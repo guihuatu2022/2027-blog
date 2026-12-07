@@ -1,0 +1,102 @@
+/* 岁月日志 专属样式 */
+.category-tag {
+  font-family: var(--font-hand);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--accent-color);
+  border: none;
+  padding: 0;
+  margin-right: 0.25rem;
+  opacity: 0.9;
+  font-weight: normal;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.journal-entry { cursor: pointer; }
+.journal-entry .entry-title-text {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: bold;
+  color: var(--text-main);
+  transition: color var(--transition-base);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.journal-entry.is-archived .entry-title-text { color: var(--text-muted); }
+.journal-entry:hover .entry-title-text,
+.journal-entry.is-archived:hover .entry-title-text { color: var(--accent-color); }
+.entry-month { font-size: 0.875rem; font-weight: bold; color: var(--accent-color); margin-bottom: 1rem; letter-spacing: 0.05em; opacity: 0.8; font-family: var(--font-serif); }
+.year-section-month { padding-left: 2rem; border-left: 1px solid var(--line-color); margin-left: 0.5rem; }
+.journal-entry-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  text-decoration: none;
+}
+.journal-entry-title-wrap {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: baseline;
+}
+.journal-entry-title-wrap .status-icon {
+  flex-shrink: 0;
+  align-self: center;
+  line-height: 1;
+}
+.toc-leader {
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 1px;
+  border-bottom: 1px dotted rgba(168, 159, 145, 0.78);
+  transition: border-color var(--transition-base);
+}
+.journal-entry:hover .toc-leader {
+  border-bottom-color: rgba(139, 58, 58, 0.45);
+}
+.journal-entry-date {
+  flex-shrink: 0;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .year-section-month { padding-left: 1rem; }
+  .journal-entry-link {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.65rem;
+  }
+  .journal-entry-title-wrap {
+    display: block;
+    flex: 1 1 auto;
+    line-height: 1.55;
+  }
+  .journal-entry-title-wrap .category-tag {
+    display: inline;
+    margin-right: 0.2rem;
+  }
+  .journal-entry-title-wrap .entry-title-text {
+    display: inline;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .journal-entry-title-wrap .status-icon {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .toc-leader { display: none; }
+  .journal-entry-date {
+    margin-left: auto;
+    font-size: 0.78rem;
+  }
+}

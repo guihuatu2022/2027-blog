@@ -1,0 +1,93 @@
+/* 访客留言 专属样式 */
+.host-message {
+  background: #fdfbf6;
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.85rem 1.2rem;
+  margin-bottom: 1.75rem;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.host-message::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  width: 108px;
+  height: 24px;
+  background: rgba(139, 58, 58, 0.12);
+  backdrop-filter: blur(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.host-content {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: #3f3a34;
+  text-align: center;
+}
+.host-content p + p { margin-top: 0.45rem; }
+.host-signature {
+  margin-top: 0.85rem;
+  text-align: right;
+  font-family: var(--font-calli);
+  color: var(--accent-color);
+  font-size: 1.15rem;
+  opacity: 0.9;
+}
+
+/* 雁过留声表单比例优化 */
+.cmt-section-guestbook { padding: 1.65rem 2rem 1.35rem; margin-top: 0; }
+.cmt-section-guestbook .cmt-title { margin-bottom: 1rem; }
+.cmt-section-guestbook .cmt-form { margin-bottom: 0; padding-bottom: 0; }
+.cmt-section-guestbook .guestbook-textarea {
+  min-height: 98px;
+  font-size: 0.98rem;
+  line-height: 32px;
+  padding: 0 6px 4px;
+}
+.cmt-section-guestbook .cmt-form-foot {
+  padding-top: 0.65rem;
+}
+
+/* 鸿雁清册列表：极淡暖灰分隔线 + 父子对话层级 */
+.cmt-section-guestlist { padding: 1.6rem 2rem 1.85rem; margin-top: 1.75rem; }
+.cmt-section-guestlist .cmt-title { margin-bottom: 1.15rem; }
+.cmt-section-guestlist .cmt-list {
+  gap: 0;
+  border-top: 1px solid rgba(220, 211, 178, 0.65);
+  padding-top: 1.25rem;
+}
+.cmt-section-guestlist .cmt-thread + .cmt-thread {
+  margin-top: 1.35rem;
+  padding-top: 1.35rem;
+  border-top: 1px dashed rgba(220, 211, 178, 0.72);
+}
+.cmt-section-guestlist .cmt-replies {
+  margin-top: 0.75rem;
+  margin-left: 3.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(247, 241, 227, 0.56);
+  border-left: 2px solid rgba(139, 58, 58, 0.28);
+  border-radius: 0 6px 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.cmt-section-guestlist .cmt-item-reply { padding-left: 0; gap: 0.75rem; }
+.cmt-section-guestlist .cmt-item-reply .cmt-avatar { width: 2rem; height: 2rem; font-size: 0.76rem; }
+.cmt-section-guestlist .cmt-item-reply .cmt-text { border-left: none; padding-left: 0; color: var(--text-main); }
+
+.floor-tag { font-family: var(--font-serif); font-size: 0.75rem; color: var(--text-hint); margin-left: 8px; }
+.secret-note { font-size: 0.78rem; color: var(--theme-red, var(--accent-color, #8b3a3a)); font-family: var(--font-hand); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .host-message { padding: 1.15rem 1.25rem; }
+  .cmt-section-guestbook, .cmt-section-guestlist { padding: 1.25rem; }
+  .cmt-section-guestbook .cmt-form-foot { align-items: stretch; }
+  .cmt-section-guestbook .btn-post { width: 58px; height: 58px; align-self: flex-end; }
+  .cmt-section-guestlist .cmt-replies { margin-left: 1.1rem; padding: 0.65rem 0.8rem; }
+}

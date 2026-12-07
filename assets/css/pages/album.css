@@ -1,0 +1,26 @@
+/* 相册详情 专属样式 */
+.album-detail-main { min-width: 0; max-width: 100%; overflow-x: clip; }
+.album-intro { border-left:4px solid var(--accent-color);padding-left:1.5rem;margin-bottom:2.5rem;font-family:var(--font-hand);color:var(--text-muted);font-size:1.05rem;line-height:1.8 }
+.photo-grid { display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:1.65rem 1.35rem;align-items:start;width:100%;max-width:100%;box-sizing:border-box }
+.single-photo { width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:#fdfbf6;border:1px solid var(--line-color);padding:8px 8px 12px 8px;box-shadow:0 4px 10px rgba(44,34,24,0.10);transition:all 0.3s;position:relative;cursor:zoom-in;margin:0 }
+.single-photo:hover { transform:scale(1.03) rotate(0deg)!important;box-shadow:0 12px 24px rgba(44,34,24,0.16);z-index:20 }
+.photo-frame-img { position:relative;width:100%;max-width:100%;min-height:170px;overflow:hidden;background-color:#efe9da }
+.photo-frame-img.is-loaded { min-height:0 }
+.photo-frame-img.has-ratio { min-height:0;max-height:260px }
+.photo-frame-img img { display:block;width:100%;max-width:100%;height:auto;max-height:260px;object-fit:cover }
+.photo-frame-img.has-ratio img { height:100% }
+.tape-corner { position:absolute;width:30px;height:74px;background:rgba(220,210,190,0.45);top:-13px;left:-6px;transform:rotate(-45deg);z-index:5;backdrop-filter:blur(1px);box-shadow:0 1px 2px rgba(44,34,24,0.10);pointer-events:none }
+.photo-meta { margin-top:9px;padding:0 3px;font-family:var(--font-hand) }
+.photo-meta-title { color:var(--text-main);font-size:0.9rem;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left }
+.photo-meta-sub { display:flex;align-items:center;justify-content:space-between;gap:0.45rem;margin-top:3px;font-size:0.73rem;line-height:1.35;color:var(--text-hint) }
+.photo-meta-info { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.photo-meta-date { flex-shrink:0;white-space:nowrap;margin-left:auto }
+@media(max-width:1024px) { .photo-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:1.5rem 1.25rem} }
+@media(max-width:640px) {
+  .photo-grid{grid-template-columns:minmax(0, 1fr);gap:1.25rem}
+  .single-photo { padding:8px 8px 12px 8px }
+  .single-photo:hover { transform:scale(1.015) rotate(0deg)!important }
+  .photo-frame-img img { max-height:320px }
+  .photo-frame-img.has-ratio { max-height:320px }
+  .tape-corner { width:24px;height:60px;top:-11px;left:-5px }
+}
