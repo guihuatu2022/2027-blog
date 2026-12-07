@@ -246,8 +246,9 @@ blog.example.com {
 
 海外共享虚拟主机普遍存在出口带宽小与 PHP 并发进程上限低的问题。本系统已原生内置 S3/R2 驱动及浏览器分片直传，建议配合 CF R2（免费额度每月 10GB 存储 + 1000 万次读取 + **0 出口流量费**）：
 
-1. 在 Cloudflare 控制台创建 **R2 存储桶**，并在存储桶 **Settings → Public Access → Custom Domains** 绑定一个同根域名的子域（如 `img.example.com`，自动开启 CF 代理）。
-2. 在 R2 **Settings → CORS Policy** 粘贴以下规则，允许博客后台浏览器分片直传并暴露 `ETag`：
+1. 登录 Cloudflare 控制台，左侧主菜单进入 **R2 对象存储** → 创建存储桶。
+2. 进入存储桶 → **设置（Settings）→ 公开访问（Public Access）→ 自定义域（Custom Domains）**，绑定一个同根域名的子域（如 `s3.example.com` 或 `img.example.com`，会自动开启 CF 橙色云朵代理）。
+3. 在同一页面下方找到 **CORS 策略（CORS Policy）**，粘贴以下规则，允许博客后台浏览器分片直传并暴露 `ETag`：
    ```json
    [
      {
@@ -270,83 +271,94 @@ blog.example.com {
      }
    ]
    ```
-3. 创建 R2 API 令牌（AccessKey / SecretKey），进入博客后台 **系统设置 → 存储设置** 新增 S3 兼容实例：
+4. 创建 R2 API 令牌（AccessKey / SecretKey），进入博客后台 **系统设置 → 存储设置** 新增 S3 兼容实例：
    - **Endpoint**：`https://<你的Account_ID>.r2.cloudflarestorage.com`
    - **Region**：`auto`
    - **路径风格（path_style）**：开启（`1`）
-   - **公开访问域名（public_url）**：填 `https://img.example.com`（**重要**：填好后公开相册会直接输出该域名直链，完全绕过虚拟主机！）
-4. 在「业务配置」中将 **相册 / 网盘 / 文章** 绑定到该 R2 实例。
+   - **公开访问域名（public_url）**：填 `https://s3.example.com`（与第 2 步自定义域一致；填好后公开相册会直接输出该域名直链，完全绕过虚拟主机）
+5. 在「业务配置」中将 **相册 / 网盘 / 文章** 绑定到该 R2 实例。
 
 ---
 
-### 3.2 SSL/TLS 与网络加速配置
+### 3.2 DNS、SSL/TLS 与速度优化（对照新版中文控制台）
 
-1. **DNS**：将主域名（如 `blog.example.com`）解析记录设为 **已代理（Proxied，橙色云朵）**。
-2. **SSL/TLS → 概述（Overview）**：加密模式务必选择 **完全（严格）Full (Strict)**（切勿选 `Flexible`，否则会导致无限重定向循环）。若虚拟主机未配有效证书，可在 CF **SSL/TLS → 源服务器（Origin Server）** 生成一张 15 年有效期 **Origin Certificate** 安装至虚拟主机。
-3. **SSL/TLS → 边缘证书（Edge Certificates）**：
-   - **始终使用 HTTPS（Always Use HTTPS）**：开启
+> **操作提示**：请先在 Cloudflare 首页**点进你的域名**，再操作左侧菜单；如面板版本略有差异，可直接点顶部搜索框（或按 `Ctrl + K`）搜索英文/中文功能名直达。
+
+1. **DNS → 记录**：
+   - 将博客解析记录（如 `www`）设为 **已代理（橙色云朵）**。
+2. **SSL/TLS → 概述**：
+   - 加密模式务必选择 **完全（严格）**（切勿选「灵活」，否则会导致无限重定向循环）。
+   - 若虚拟主机尚未安装有效证书，进入 **SSL/TLS → 源服务器 → 创建证书**，生成一张 15 年有效期源服务器证书并安装到虚拟主机面板中。
+3. **SSL/TLS → 边缘证书**：
+   - **始终使用 HTTPS**：开启
    - **TLS 1.3**：开启（减少 1-RTT 握手延迟）
    - **自动 HTTPS 重写**：开启
-   - **最低 TLS 版本**：TLS 1.2
-4. **Network（网络）**：
-   - **HTTP/2** 与 **HTTP/3 (with QUIC)**：开启（显著改善大陆晚高峰丢包下的字体/图片并发加载）
-   - **0-RTT 连接恢复**：开启
-5. **Speed → Optimization → Content Optimization**：
-   - **Brotli**：**务必开启**（对本地 593KB `fonts.css`、83KB `shared.css`、79KB `phosphor.css` 与 71KB `core.js` 压缩效果显著优于 Gzip）
-   - **Early Hints（103）**：开启
-   - **Rocket Loader**：**务必关闭（OFF）**（本项目的 `window.SY`、Turnstile 显式渲染、相册灯箱及后台编辑器依赖确定脚本顺序，开启极易引发脚本报错）
+   - **最低 TLS 版本**：建议 `TLS 1.2`
+4. **速度 → 设置**（最新版中文控制台已将旧版「网络」与「速度 → 优化」合并至此）：
+   - **内容优化** 区域：
+     - **Early Hints**：**开启**
+     - **Rocket Loader™**：**务必关闭**（本项目的 `window.SY`、Turnstile 显式渲染、相册灯箱及后台编辑器依赖确定脚本顺序，开启极易引发脚本报错）
+     - **Cloudflare Fonts**：**关闭**（本博客已全量本地打包思源宋体/霞鹜文楷，无需 CF 重写 Google 字体）
+     - **Speed Brain**：建议**关闭**（避免对共享虚拟主机触发过多预加载请求）
+     - *(注：**Brotli** 压缩在新版免费版中已默认全站自动启用，可进一步压缩本地 593KB `fonts.css`、83KB `shared.css` 与 71KB `core.js`)*
+   - **协议优化** 区域：
+     - **HTTP/2** 与 **HTTP/2 到 Origin**：**开启**
+     - **HTTP/3（使用 QUIC）**：**开启**（显著改善大陆晚高峰丢包下的字体/图片并发加载）
+     - **0-RTT 连接恢复**：**开启**
+     - 确认下方 **始终使用 HTTPS**、**TLS 1.3** 显示为绿色「已启用」。
 
 ---
 
-### 3.3 Cache Rules（缓存规则）精准配置
+### 3.3 缓存规则（Cache Rules）精准配置
 
-前往 Cloudflare **Caching → Cache Rules**（免费版提供 10 条规则），按以下优先级添加（同时兼容默认参数式网址与伪静态网址）：
+前往左侧菜单 **缓存 → Cache Rules → 创建规则**（免费版提供 10 条）。在「当传入请求匹配时…」右上角选择 **自定义筛选表达式（或点「编辑表达式」）**，直接粘贴下方表达式（看到绿色 **「表达式已通过」** 即可部署），同时兼容默认参数式网址与伪静态网址：
 
-1. **规则 1：本地字体、CSS/JS 与公开上传图片强缓存**
-   - **匹配条件（OR）**：
-     - `URI Path` starts with `/assets/`
-     - `(URI Path starts with "/uploads/" and not URI Path starts with "/uploads/backup" and not URI Path starts with "/uploads/_private")`
-     - `File extension` is in `woff2 woff css js svg png jpg jpeg webp gif ico`
-   - **Cache eligibility**：`Eligible for cache`
-   - **Edge TTL**：Ignore cache-control header and use this TTL → **1 month**（项目资源已带 `?v=版本号`，版本更新自动刷新）
-   - **Browser TTL**：Respect origin（或 **1 month**）
-   - 同时确认 **Caching → Configuration → Caching Level** 为 **Standard**（保留 `?v=` 作为缓存键）。
+#### 规则 1：静态资源与本地字体强缓存（`Static Assets & Fonts Cache`）
+- **表达式**：
+  ```text
+  starts_with(http.request.uri.path, "/assets/") or (starts_with(http.request.uri.path, "/uploads/") and not starts_with(http.request.uri.path, "/uploads/backup") and not starts_with(http.request.uri.path, "/uploads/_private")) or http.request.uri.path.extension in {"woff2" "woff" "css" "js" "svg" "png" "jpg" "jpeg" "webp" "gif" "ico"}
+  ```
+- **缓存资格**：选 **符合缓存条件**
+- **边缘 TTL**：选 **忽略缓存控制标头，使用此 TTL** → **1 个月**（项目资源已带 `?v=版本号`，版本更新自动刷新）
+- **浏览器 TTL**：选 **遵守源服务器 TTL** → 点 **部署**
 
-2. **规则 2：公共 SEO 与印章图标端点缓存**
-   - **匹配条件（OR）**：
-     - `URI Path` is in `/favicon.svg /robots.txt /sitemap.xml`
-     - `URI Query String` matches `s=favicon|s=robots|s=sitemap`
-   - **Cache eligibility**：`Eligible for cache`
-   - **Edge TTL**：Respect origin（系统已输出 `Cache-Control: public, max-age=...` 且无 `Set-Cookie`）。
+#### 规则 2：公共 SEO 与印章图标缓存（`SEO & Favicon Cache`）
+- **表达式**：
+  ```text
+  http.request.uri.path in {"/favicon.svg" "/robots.txt" "/sitemap.xml"} or http.request.uri.query contains "s=favicon" or http.request.uri.query contains "s=robots" or http.request.uri.query contains "s=sitemap"
+  ```
+- **缓存资格**：选 **符合缓存条件**
+- **边缘 TTL**：选 **使用源服务器提供的缓存控制标头（如果存在）** → 点 **部署**
 
-3. **规则 3：后台、API、解锁、定时任务及已登录会话强制绕过缓存**
-   - **匹配条件（OR）**：
-     - `URI Path` starts with `/admin` **OR** `URI Path` equals `/admin.php` **OR** `URI Path` equals `/install.php`
-     - `URI Path` starts with `/api/` **OR** `URI Path` starts with `/cron/`
-     - `URI Query String` contains `api=` **OR** `URI Query String` contains `do=` **OR** `URI Query String` contains `login=` **OR** `URI Query String` contains `s=cron` **OR** `URI Query String` contains `m=`
-     - `Cookie` contains `SYSESS=` **OR** `Cookie` contains `SYREM=`
-   - **Cache eligibility**：`Bypass cache`
+#### 规则 3：后台、API、解锁、定时任务与登录会话绕过缓存（`Bypass Admin API & Session`）
+- **表达式**：
+  ```text
+  starts_with(http.request.uri.path, "/admin") or http.request.uri.path eq "/admin.php" or http.request.uri.path eq "/install.php" or starts_with(http.request.uri.path, "/api/") or starts_with(http.request.uri.path, "/cron/") or http.request.uri.query contains "api=" or http.request.uri.query contains "do=" or http.request.uri.query contains "login=" or http.request.uri.query contains "s=cron" or http.request.uri.query contains "m=" or http.cookie contains "SYSESS=" or http.cookie contains "SYREM="
+  ```
+- **缓存资格**：选 **绕过缓存** → 点 **部署**
+
+> **⚠️ 极其关键的顺序要求**：Cloudflare Cache Rules 从上到下匹配，且 **排在最后（最下面）的命中规则会覆盖前面的规则**！创建完 3 条规则后，请拖动每行左侧的排序点，确保顺序为：
+> 1. `Static Assets & Fonts Cache`
+> 2. `SEO & Favicon Cache`
+> 3. `Bypass Admin API & Session`（**必须放在最后第 3 条！**）
+>
+> 同时前往 **缓存 → 配置**，确认 **缓存级别** 为 **标准（Standard）**，保留 `?v=` 作为缓存区分键。
 
 ---
 
-### 3.4 图片防盗链与 WAF 安全规则
+### 3.4 图片防盗链与安全规则（边缘拦截，不耗虚拟主机流量）
 
-1. **Cloudflare WAF 自定义防盗链（推荐，边缘拦截零回源流量）**：
-   - 前往 **Security → WAF → Custom rules** 新建规则（比全局 Hotlink Protection 开关更灵活，且在缓存查表前生效，即使已缓存边缘也会拦截盗链）：
+1. **自定义防盗链规则（推荐）**：
+   - 前往左侧菜单 **安全性 → 安全规则 → 创建规则**（旧版在 **安全性 → WAF → 自定义规则**），点右上角编辑表达式，填入下面规则（把 `www.example.com` 与 `s3.example.com` 换成你自己的域名）：
      ```text
-     (
-       http.request.uri.path contains "/uploads/"
-       or http.host eq "img.example.com"
-     )
-     and http.request.uri.path.extension in {"jpg" "jpeg" "png" "webp" "gif" "avif"}
-     and not http.referer eq ""
-     and not http.referer contains "example.com"
+     (starts_with(http.request.uri.path, "/uploads/") or http.host eq "s3.example.com") and http.request.uri.path.extension in {"jpg" "jpeg" "png" "webp" "gif" "avif"} and not http.referer eq "" and not starts_with(http.referer, "https://www.example.com/")
      ```
-     - 动作选择 **Block**。
-     - 本项目默认响应头为 `Referrer-Policy: strict-origin-when-cross-origin`，主站与 `img.example.com` 跨子域加载会自动携带主站 `Referer` 放行。
-     - 若需彻底防 `referrerpolicy="no-referrer"` 盗链，去掉 `and not http.referer eq ""` 即可（代价是用户无法直接在新标签页打开图片 URL）。
-2. **定时备份与防火墙误杀规避**：
-   - 如开启了 WAF 挑战或 Bot Fight Mode，建议为定时备份路径（`URI Path equals "/cron/backup"` 或 `URI Query String contains "s=cron"`）配置 **WAF Skip**，防止宝塔/crontab 自动备份任务被盾拦下；不建议对个人博客开启过于激进的 Bot 拦截，以免误伤国内手机端或微信/QQ 内置浏览器。
+   - *(说明：如果同时允许用不带 `www` 的根域名 `https://example.com/` 访问博客，在末尾再追加一句 `and not starts_with(http.referer, "https://example.com/")` 即可；如果未解析根域名 `@` 可忽略。)*
+   - **然后采取措施 → 选择操作**：选 **阻止**，状态设为 **活动** → 点 **保存**。
+   - 本项目默认响应头为 `Referrer-Policy: strict-origin-when-cross-origin`，主站与 `s3.example.com` 跨子域加载图片时会自动携带主站 `Referer` 正常放行。
+   - 若需彻底防 `referrerpolicy="no-referrer"` 盗链，去掉表达式中的 `and not http.referer eq ""` 即可（代价是访客无法直接在新标签页单独打开图片 URL）。
+2. **定时备份与防误杀规避**：
+   - 不建议对个人博客开启激进的 `Bot Fight Mode`，以免误伤国内手机端或微信/QQ 内置浏览器；如在安全规则中配置了拦截/质询规则，建议为定时备份路径（`starts_with(http.request.uri.path, "/cron/") or http.request.uri.query contains "s=cron"`）新建一条操作为 **跳过** 的放行规则。
 
 ---
 
@@ -354,10 +366,14 @@ blog.example.com {
 
 1. **填写 Cloudflare 可信反向代理 IP 网段（极其重要）**：
    - 登录博客后台 → **系统设置 → 安全设置 → 会话安全与反向代理 → 可信反向代理 IP / CIDR 网段**。
-   - 填入 Cloudflare 官方回源 IPv4 + IPv6 网段（可从 `https://www.cloudflare.com/ips-v4` 与 `https://www.cloudflare.com/ips-v6` 获取最新列表，英文逗号分隔）。
+   - 直接复制下方 Cloudflare 官方回源 IPv4 + IPv6 网段列表（共 356 字符，符合输入框 500 字限制）粘贴进去并保存：
+     ```text
+     103.21.244.0/22, 103.22.200.0/22, 103.31.4.0/22, 104.16.0.0/13, 104.24.0.0/14, 108.162.192.0/18, 131.0.72.0/22, 141.101.64.0/18, 162.158.0.0/15, 172.64.0.0/13, 173.245.48.0/20, 188.114.96.0/20, 190.93.240.0/20, 197.234.240.0/22, 198.41.128.0/17, 2400:cb00::/32, 2405:8100::/32, 2405:b500::/32, 2606:4700::/32, 2803:f800::/32, 2a06:98c0::/29, 2c0f:f248::/32
+     ```
+   - *(官方最新网段核对地址：`https://www.cloudflare.com/ips-v4` 与 `https://www.cloudflare.com/ips-v6`)*
    - **未配置的后果**：[Request::ip()](core/Request.php) 只对可信代理还原 `CF-Connecting-IP` 与 `CF-Visitor`。若未配置，所有访客会被识别为同一个 CF 节点 IP——一旦有人输错 5 次密码触发防爆破，会导致同节点所有访客被连坐锁定 15 分钟，且可能误判 HTTPS 状态。
 2. **保持本地字体模式**：在 **系统设置 → 基础设置** 保持 `本地内置字体`，切勿改为海外公共字体 CDN。
-3. **版本升级清缓存**：每次覆盖升级文件后，到 Cloudflare 控制台执行一次 **Purge Everything**，确保新版样式与脚本立即生效。
+3. **版本升级清缓存**：每次覆盖升级文件后，到 Cloudflare 左侧 **缓存 → 配置 → 清除缓存 → 清除所有内容**，确保新版样式与脚本立即生效。
 
 ---
 
@@ -412,7 +428,7 @@ Linux / macOS 及部分网盘文件管理器默认隐藏 `.` 开头文件（`Ctr
 
 ### Q8：覆盖升级后样式错乱或字体变默认字体怎么办？
 1. 浏览器按 `Ctrl + F5`（macOS 为 `Cmd + Shift + R`）强刷；
-2. 若接入了 Cloudflare，前往控制台执行 **Purge Everything**；
+2. 若接入了 Cloudflare，前往左侧 **缓存 → 配置 → 清除缓存 → 清除所有内容**；
 3. 检查 [assets/fonts/](assets/fonts) 是否完整保留全部 594 个文件。
 
 ---
