@@ -18,6 +18,11 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-body);
   font-family: var(--font-serif);

@@ -4,7 +4,7 @@
 
 全站采用古籍线装书斋风格（宣纸底色、墨色书脊、朱砂印章），中文字体（思源宋体、霞鹜文楷、马善政）、图标与样式资源全部本地化打包，**零第三方 CDN 强依赖**，开箱即用，适合重视数据自主权、长期稳定写作与海外自建部署的个人站长。
 
-> 当前版本：**v1.2.8** · 开源协议：[MIT License](LICENSE)
+> 当前版本：**v1.2.9** · 开源协议：[MIT License](LICENSE)
 
 ---
 
@@ -100,7 +100,7 @@ suiyue-blog/
 ### 2.1 通用安装步骤（所有环境适用）
 
 1. **获取程序文件并解压至网站根目录**：
-   - **方式 A（推荐，使用发布包）**：将 `suiyue-blog-v1.2.8-release.zip` 上传到服务器网站**根目录**后在线解压；解压完成后**删除服务器上的 `.zip` 安装包**。
+   - **方式 A（推荐，使用发布包）**：将 `suiyue-blog-v1.2.9-release.zip` 上传到服务器网站**根目录**后在线解压；解压完成后**删除服务器上的 `.zip` 安装包**。
    - **方式 B（GitHub 源码部署）**：在服务器网站根目录执行 `git clone https://github.com/你的用户名/仓库名.git .`（注意保留隐藏文件并确保站点 Web 根目录不暴露 `.git/`）。
    - **重要校验**：确保网站第一层目录直接能看到 `index.php`、`admin.php`、`install.php`、`.user.ini`、`.htaccess`、`app/`、`core/`、`assets/`、`data/`、`uploads/`，**不要多嵌套一层子文件夹**，且 `assets/fonts/` 下应完整包含 594 个文件。
 2. **确认目录写入权限**：
@@ -386,7 +386,7 @@ blog.example.com {
 - `/config.php`（含数据库账密与最高加密主密钥 `app_key`）
 - `/data/install.lock`、`/data/blog.db*`、`/data/sessions/`、`/data/logs/`、`/data/vault/`、`/data/cache/`、`/data/tmp/`（仅保留 `data/.gitkeep`、`data/.htaccess`、`data/index.html`）
 - `/uploads/` 下的用户附件与照片（仅保留 `uploads/.gitkeep`、`uploads/.htaccess`）
-- `*.zip`（如 `suiyue-blog-v1.2.8-release.zip` 等发布归档包，建议通过 GitHub **Releases** 页面作为附件上传分发，不要直接放进 Git 代码树）
+- `*.zip`（如 `suiyue-blog-v1.2.9-release.zip` 等发布归档包，建议通过 GitHub **Releases** 页面作为附件上传分发，不要直接放进 Git 代码树）
 
 > 若此前在本地调试后不慎将 `config.php` 或 `data/blog.db` 提交过历史 commit，请在开源前清洗 Git 历史（或新建干净仓库），并立即在生产站更换管理员密码与 `config.php` 中的 `app_key`。
 

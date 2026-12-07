@@ -8,7 +8,7 @@ if (PHP_VERSION_ID < 70400) {
     exit('岁月博客需要 PHP 7.4 或更高版本，当前版本：' . PHP_VERSION);
 }
 
-define('SY_VERSION', '1.2.8');
+define('SY_VERSION', '1.2.9');
 define('SY_DATA', SY_ROOT . '/data');
 
 spl_autoload_register(function ($class) {

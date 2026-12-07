@@ -28,6 +28,8 @@
   line-height: 1.85;
   color: #3f3a34;
   text-align: center;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .host-content p + p { margin-top: 0.45rem; }
 .host-signature {

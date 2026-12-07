@@ -1,5 +1,12 @@
 # 更新记录
 
+## v1.2.9（前台全站滚动条槽位锁定与访客留言板布局稳定性修复）
+- **切页横向跳动与视觉宽窄不一致修复**：
+  - 在 `shared.css` 中为 `html` 增加 `scrollbar-gutter: stable; scroll-behavior: smooth;`，确保不足一屏与超过一屏的页面（如访客留言与岁月日志、生活相册、个人网盘之间切换，以及打开灯箱锁定 `body` 滚动时）始终保留一致的纵向滚动条槽位，消除居中书本容器的左右跳动与实际宽度偏移
+- **主栏 Flex 收缩与长文本折行加固**：
+  - 在 `front.css` 中为 `main.tex-paper` 补充 `min-width: 0`，避免前台主内容区在 Flex 书本容器中因内部长内容被横向撑宽
+  - 为 `.secret-message` 与 `guestbook.css` 中的 `.host-content` 补充 `overflow-wrap: break-word; word-break: break-word;`，防止长链接或无空格文本破坏版面宽度
+
 ## v1.2.8（全站性能优化、Cloudflare CDN 适配与前台细节打磨）
 - **首屏资源与脚本加载优化**：
   - 本地字体索引 `fonts.css` 改为 `preload` + 异步非阻塞加载（保留 `<noscript>` 兜底），彻底消除大体积字体 CSS 对首屏渲染的阻塞

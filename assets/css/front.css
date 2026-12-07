@@ -1,5 +1,8 @@
 /* 前台公共组件 */
 
+/* 防止 Flex 书本容器中的主栏被内部长文本/未折行内容横向撑宽 */
+main.tex-paper { min-width: 0; }
+
 /* ===================================================================
    评论区 · 信笺样式（三处共用：日志详情 / 相册详情 / 网盘详情）
    结构：标题 → 评论框（在上）→ 评论列表（在下）
@@ -67,6 +70,7 @@
 
 /* 第 4 阶段：评论 / 留言 */
 .cmt-as-host { color: var(--accent-color); font-size: .875rem; display: inline-flex; align-items: center; gap: .35rem; padding: 0.3rem 0.75rem; background: rgba(139, 58, 58, 0.055); border: 1px solid rgba(139, 58, 58, 0.16); border-radius: 4px; line-height: 1.45; }
+.secret-message { overflow-wrap: break-word; word-break: break-word; }
 .secret-shown { color: var(--text-muted); }
 .secret-locked { color: var(--text-hint); }
 :target.cmt-item { animation: cmt-flash 2s ease; }
